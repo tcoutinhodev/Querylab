@@ -3,7 +3,7 @@ CFLAGS  ?= -std=c11 -Wall -Wextra -Wpedantic -g -fsanitize=address,undefined
 INC      = -Iengine/include
 LIB      = engine/src/btree.c engine/src/sql.c engine/src/planner.c
 
-.PHONY: test repl run clean
+.PHONY: test repl run stats pdf clean
 test: build/test_btree build/test_sql build/test_planner
 	./build/test_btree
 	./build/test_sql
@@ -22,6 +22,14 @@ repl: build/querylab-repl
 
 build/querylab-repl: $(LIB) engine/src/repl.c | build
 	$(CC) -std=c11 -O2 -Wall -Wextra $(INC) $^ -o $@ -lm
+
+stats: build/querylab-stats
+
+build/querylab-stats: $(LIB) tools/stats.c | build
+	$(CC) -std=c11 -O2 -Wall -Wextra $(INC) $^ -o $@ -lm
+
+pdf: stats
+	python3 docs/pdf/build.py
 
 run: repl
 	node tools/server.js

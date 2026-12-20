@@ -11,6 +11,10 @@ Motor escrito em **C**, interface web interativa.
 | Query planner | SQL vira árvore de operadores (scan, filter, join) com custos | por fazer |
 | ER editor | Diagramas que geram SQL (PostgreSQL, MySQL, SQLite) | por fazer |
 
+## Apresentação do projeto
+
+[docs/Querylab.pdf](docs/Querylab.pdf) explica o que é, para que serve, cada fase e os resultados, com gráficos feitos a partir dos números reais do motor. Regenera-se com `make pdf` (precisa de Python 3 e Chrome).
+
 ## Ver a B-Tree no browser
 
 ```bash
