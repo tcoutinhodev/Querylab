@@ -1,4 +1,4 @@
-# DBLens
+# Querylab
 
 Uma suite visual para perceber como uma base de dados funciona por dentro.
 Motor escrito em **C**, interface web interativa.

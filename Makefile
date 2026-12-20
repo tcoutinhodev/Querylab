@@ -18,9 +18,9 @@ build/test_sql: engine/src/sql.c engine/tests/test_sql.c | build
 build/test_planner: engine/src/sql.c engine/src/planner.c engine/tests/test_planner.c | build
 	$(CC) $(CFLAGS) $(INC) $^ -o $@ -lm
 
-repl: build/dblens-repl
+repl: build/querylab-repl
 
-build/dblens-repl: $(LIB) engine/src/repl.c | build
+build/querylab-repl: $(LIB) engine/src/repl.c | build
 	$(CC) -std=c11 -O2 -Wall -Wextra $(INC) $^ -o $@ -lm
 
 run: repl

@@ -1,5 +1,5 @@
 // Servidor de desenvolvimento: serve web/ e liga o browser ao motor em C.
-// POST /api {"cmd":"insert 5"} -> uma linha de JSON do build/dblens-repl
+// POST /api {"cmd":"insert 5"} -> uma linha de JSON do build/querylab-repl
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -11,7 +11,7 @@ const WEB = path.join(ROOT, 'web');
 const PORT = Number(process.env.PORT) || 5173;
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
 
-const engine = spawn(path.join(ROOT, 'build', 'dblens-repl'), [], { stdio: ['pipe', 'pipe', 'inherit'] });
+const engine = spawn(path.join(ROOT, 'build', 'querylab-repl'), [], { stdio: ['pipe', 'pipe', 'inherit'] });
 engine.on('exit', code => { console.error('motor terminou', code); process.exit(1); });
 const waiting = [];
 readline.createInterface({ input: engine.stdout }).on('line', line => { const w = waiting.shift(); if (w) w(line); });
@@ -73,4 +73,4 @@ http.createServer((req, res) => {
     if (err) { res.writeHead(404).end('nao encontrado'); return; }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(data);
   });
-}).listen(PORT, '127.0.0.1', () => console.log(`DBLens em http://localhost:${PORT}`));
+}).listen(PORT, '127.0.0.1', () => console.log(`Querylab em http://localhost:${PORT}`));
