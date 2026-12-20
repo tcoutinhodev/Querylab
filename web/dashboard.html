@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBLens · Progresso</title>
+<style>
+:root{--bg:#f4f3ef;--panel:#fff;--ink:#191816;--muted:#6d6a63;--line:#e1ded6;--accent:#3b6fe0;--accent-soft:#e6edfc;--ok:#1f9d6b;--ok-soft:#dff4ea;--warn:#c98410;--c1:#3b6fe0;--c2:#8a5be0;--c3:#e07a3b;--c4:#1f9d6b;--c5:#d4497f}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1013;--panel:#17191e;--ink:#eceae6;--muted:#8b8a85;--line:#262a31;--accent:#6c97ff;--accent-soft:#1b2540;--ok:#43d29a;--ok-soft:#14302a;--warn:#ffc457;--c1:#6c97ff;--c2:#b08cff;--c3:#ff9a5c;--c4:#43d29a;--c5:#ff7fb0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 24px 56px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+h1{margin:0;font-size:26px;font-weight:650;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:14px;margin-top:2px}
+.tabs a{color:var(--muted);text-decoration:none;font-size:14px;margin-left:16px}.tabs a:hover{color:var(--ink)}
+button{font:inherit;font-size:14px;height:38px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--muted)}button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;margin-bottom:16px}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{transform:rotate(-90deg)}
+.ring .track{stroke:var(--line)}.ring .bar{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.3,.8,.3,1)}
+.ring .pct{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring b{font-size:34px;font-weight:650;letter-spacing:-.03em;line-height:1}.ring small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.next small{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.next h2{margin:4px 0 6px;font-size:21px;font-weight:600;letter-spacing:-.01em}
+.next p{margin:0;color:var(--muted)}
+.chip{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat{padding:16px 18px}.stat span{font-size:12.5px;color:var(--muted);display:block}.stat b{font-size:28px;font-weight:650;letter-spacing:-.02em}
+.stat i{font-style:normal;font-size:12px;color:var(--muted);margin-left:4px}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:16px}
+.phase{position:relative;overflow:hidden}
+.phase::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--pc)}
+.ph-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ph-head h3{margin:0;font-size:16px;font-weight:600}.ph-head h3 em{font-style:normal;color:var(--pc);margin-right:6px}
+.count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter{height:6px;background:var(--line);border-radius:9px;margin:12px 0 14px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--pc);border-radius:9px;transition:width .9s cubic-bezier(.3,.8,.3,1)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+li{display:flex;gap:10px;font-size:14px;align-items:flex-start}
+li .box{flex:none;width:18px;height:18px;border-radius:6px;border:1.5px solid var(--line);margin-top:2px;display:grid;place-items:center}
+li.done{color:var(--muted)}li.done .box{background:var(--ok);border-color:var(--ok)}
+li.done .box::after{content:"";width:8px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+li.next .box{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}li.next{font-weight:500}
+.bottom{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+h4{margin:0 0 14px;font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.tl{display:grid;gap:0}.tl div{display:grid;grid-template-columns:14px 1fr;gap:12px;padding-bottom:16px;position:relative}
+.tl div::before{content:"";position:absolute;left:5px;top:14px;bottom:-2px;width:2px;background:var(--line)}.tl div:last-child::before{display:none}
+.tl i{width:12px;height:12px;border-radius:50%;background:var(--accent);margin-top:5px}
+.tl b{display:block;font-weight:500;font-size:14px}.tl small{color:var(--muted);font-size:12.5px}.tl code{font-family:ui-monospace,monospace;font-size:12px;color:var(--accent)}
+.langs{display:grid;gap:10px}.lang{display:grid;grid-template-columns:70px 1fr 60px;gap:10px;align-items:center;font-size:13px}
+.lang .meter{margin:0}.lang span:last-child{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+pre{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--bg);font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;color:var(--muted)}
+.badge{font-size:12px;padding:2px 10px;border-radius:99px}.badge.ok{background:var(--ok-soft);color:var(--ok)}.badge.bad{background:#fde4e1;color:#c0392b}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.err{color:var(--warn)}
+@media (max-width:760px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.stats{grid-template-columns:repeat(2,1fr)}.bottom{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>DBLens</h1><div class="sub" id="sub">A carregar...</div></div>
+    <div class="tabs"><a href="/">Visualizador</a><a href="/dashboard.html" aria-current="page"><b>Progresso</b></a></div>
+  </header>
+
+  <section class="card hero">
+    <div class="ring"><svg width="150" height="150" viewBox="0 0 150 150"><circle class="track" cx="75" cy="75" r="64" fill="none" stroke-width="12"/><circle class="bar" id="ring" cx="75" cy="75" r="64" fill="none" stroke-width="12" stroke-dasharray="402.1" stroke-dashoffset="402.1"/></svg>
+      <div class="pct"><div><b id="pct">0%</b><small id="pctsub">concluído</small></div></div></div>
+    <div class="next"><small>Próximo passo</small><h2 id="nexth">...</h2><p id="nextp"></p><span class="chip" id="nextc"></span></div>
+  </section>
+
+  <section class="stats">
+    <div class="card stat"><span>Tarefas feitas</span><b id="st-done">0</b><i id="st-total"></i></div>
+    <div class="card stat"><span>Commits</span><b id="st-commits">0</b></div>
+    <div class="card stat"><span>Linhas de código</span><b id="st-loc">0</b></div>
+    <div class="card stat"><span>Ficheiros</span><b id="st-files">0</b></div>
+  </section>
+
+  <section class="phases" id="phases"></section>
+
+  <section class="bottom">
+    <div class="card"><h4>Histórico</h4><div class="tl" id="tl"></div></div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="card"><h4>Código por linguagem</h4><div class="langs" id="langs"></div></div>
+      <div class="card">
+        <div class="row"><h4 style="margin:0">Testes</h4><span class="badge" id="tbadge" hidden></span></div>
+        <button class="primary" id="runtests">Correr testes</button>
+        <pre id="tout" hidden></pre>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const COLORS = ['--c1','--c2','--c3','--c4','--c5'];
+const LANG = { c: 'C', h: 'C (headers)', js: 'JavaScript', html: 'HTML', css: 'CSS' };
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = n => n.toLocaleString('pt-PT');
+const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+
+function parse(text) {
+  const phases = []; let cur = null;
+  for (const line of text.split('\n')) {
+    const h = line.match(/^##\s+(.*)$/), t = line.match(/^- \[( |x)\]\s+(.*)$/i);
+    if (h) { cur = { title: h[1].replace(/^Fase\s+\d+:\s*/i, ''), items: [] }; phases.push(cur); }
+    else if (t && cur) cur.items.push({ done: t[1].toLowerCase() === 'x', text: t[2] });
+  }
+  return phases.filter(p => p.items.length);
+}
+function ago(iso) {
+  const d = (Date.now() - new Date(iso)) / 1000;
+  if (d < 90) return 'agora mesmo'; if (d < 3600) return `há ${Math.round(d / 60)} min`;
+  if (d < 86400) return `há ${Math.round(d / 3600)} h`; return `há ${Math.round(d / 86400)} dias`;
+}
+
+function render(data) {
+  const phases = parse(data.roadmap);
+  const all = phases.flatMap(p => p.items), done = all.filter(i => i.done).length, pct = all.length ? Math.round(done / all.length * 100) : 0;
+  $('ring').style.strokeDashoffset = 402.1 * (1 - pct / 100);
+  $('pct').textContent = pct + '%'; $('pctsub').textContent = `${done} de ${all.length}`;
+  $('st-done').textContent = done; $('st-total').textContent = `/ ${all.length}`;
+  $('st-commits').textContent = data.commitCount; $('st-files').textContent = data.files;
+  const total = Object.values(data.loc).reduce((a, b) => a + b, 0); $('st-loc').textContent = fmt(total);
+  $('sub').textContent = data.commits[0] ? `Último commit ${ago(data.commits[0].date)}: ${data.commits[0].subject}` : 'Sem commits';
+
+  let next = null, nextPhase = 0;
+  phases.forEach((p, pi) => { if (!next) { const it = p.items.find(i => !i.done); if (it) { next = it; nextPhase = pi; } } });
+  if (next) {
+    $('nexth').innerHTML = md(next.text); $('nextc').textContent = `Fase ${nextPhase + 1}: ${phases[nextPhase].title}`;
+    const rest = phases.reduce((n, p) => n + p.items.filter(i => !i.done).length, 0);
+    $('nextp').textContent = `Faltam ${rest} tarefas para fechar o roadmap.`;
+  } else { $('nexth').textContent = 'Roadmap completo'; $('nextp').textContent = 'Tudo feito. Hora de pensar no próximo projeto.'; $('nextc').hidden = true; }
+
+  $('phases').innerHTML = phases.map((p, pi) => {
+    const d = p.items.filter(i => i.done).length, w = Math.round(d / p.items.length * 100);
+    const items = p.items.map(i => `<li class="${i.done ? 'done' : (i === next ? 'next' : '')}"><span class="box"></span><span>${md(i.text)}</span></li>`).join('');
+    return `<article class="card phase" style="--pc:var(${COLORS[pi % 5]})"><div class="ph-head"><h3><em>${pi + 1}</em>${esc(p.title)}</h3><span class="count">${d}/${p.items.length}</span></div><div class="meter"><i style="width:${w}%"></i></div><ul>${items}</ul></article>`;
+  }).join('');
+
+  $('tl').innerHTML = data.commits.map(c => `<div><i></i><span><b>${esc(c.subject)}</b><small><code>${esc(c.hash)}</code> · ${ago(c.date)}</small></span></div>`).join('') || '<small>Sem commits ainda.</small>';
+  const max = Math.max(...Object.values(data.loc), 1);
+  $('langs').innerHTML = Object.entries(data.loc).sort((a, b) => b[1] - a[1]).map(([k, v], i) =>
+    `<div class="lang"><span>${LANG[k] || k}</span><div class="meter"><i style="width:${v / max * 100}%;background:var(${COLORS[i % 5]})"></i></div><span>${fmt(v)}</span></div>`).join('');
+}
+
+async function load() {
+  try { render(await (await fetch('/api/status')).json()); }
+  catch { $('sub').innerHTML = '<span class="err">Sem ligação ao servidor. Corre "make run".</span>'; }
+}
+$('runtests').addEventListener('click', async () => {
+  const b = $('runtests'); b.disabled = true; b.textContent = 'A correr...';
+  try {
+    const r = await (await fetch('/api/tests', { method: 'POST' })).json();
+    const lines = r.out.split('\n').filter(l => /^ok:|assert|error|erro|Assertion/i.test(l));
+    $('tout').hidden = false; $('tout').textContent = (lines.join('\n') || r.out.trim().split('\n').slice(-4).join('\n'));
+    $('tbadge').hidden = false; $('tbadge').className = 'badge ' + (r.ok ? 'ok' : 'bad'); $('tbadge').textContent = r.ok ? 'a passar' : 'a falhar';
+  } catch { $('tout').hidden = false; $('tout').textContent = 'Não consegui contactar o servidor.'; }
+  b.disabled = false; b.textContent = 'Correr testes outra vez';
+});
+load(); setInterval(load, 10000);
+</script>
+</body>
+</html>

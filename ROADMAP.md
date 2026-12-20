@@ -25,3 +25,9 @@
 ## Fase 4: polimento
 - [ ] Tema escuro, animações, design consistente
 - [ ] README com GIFs e demo online
+
+## Fase 5: portfólio no GitHub
+- [ ] Criar o repositório no GitHub e fazer o primeiro push
+- [ ] Licença (MIT) e .github com CI (make test a cada push)
+- [ ] GIFs do visualizador no README
+- [ ] Demo online (GitHub Pages, depois do WASM)

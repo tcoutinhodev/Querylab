@@ -3,7 +3,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
+const { spawn, execFile } = require('child_process');
 const readline = require('readline');
 
 const ROOT = path.join(__dirname, '..');
@@ -24,9 +24,36 @@ function ask(cmd) {
   return queue;
 }
 
+const run = (cmd, args, opts = {}) => new Promise(resolve =>
+  execFile(cmd, args, { cwd: ROOT, timeout: 60000, maxBuffer: 1 << 20, ...opts }, (err, stdout, stderr) =>
+    resolve({ ok: !err, out: String(stdout || '') + String(stderr || '') })));
+
+async function status() {
+  const roadmap = await fs.promises.readFile(path.join(ROOT, 'ROADMAP.md'), 'utf8').catch(() => '');
+  const log = (await run('git', ['log', '-n', '8', '--pretty=format:%h%x1f%s%x1f%cI'])).out;
+  const commits = log ? log.split('\n').map(l => { const [hash, subject, date] = l.split('\x1f'); return { hash, subject, date }; }) : [];
+  const total = Number((await run('git', ['rev-list', '--count', 'HEAD'])).out) || 0;
+  const files = (await run('git', ['ls-files'])).out.split('\n').filter(f => /^(engine|web|tools)\//.test(f));
+  const loc = {};
+  for (const f of files) {
+    const ext = path.extname(f).slice(1) || 'outro';
+    const txt = await fs.promises.readFile(path.join(ROOT, f), 'utf8').catch(() => '');
+    loc[ext] = (loc[ext] || 0) + (txt ? txt.split('\n').length : 0);
+  }
+  return { roadmap, commits, commitCount: total, files: files.length, loc };
+}
+
 const ALLOWED = /^(insert|delete|search) -?\d{1,9}$|^reset$/;
 
 http.createServer((req, res) => {
+  if (req.method === 'GET' && req.url === '/api/status') {
+    status().then(d => res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(d)));
+    return;
+  }
+  if (req.method === 'POST' && req.url === '/api/tests') {
+    run('make', ['test']).then(r => res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ ...r, at: new Date().toISOString() })));
+    return;
+  }
   if (req.method === 'POST' && req.url === '/api') {
     let body = '';
     req.on('data', d => { body += d; if (body.length > 200) req.destroy(); });
