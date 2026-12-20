@@ -8,7 +8,8 @@
 - [ ] Visualização animada no browser (descer a árvore, split, subir chave)
 
 ## Fase 2: SQL e query planner
-- [ ] Tokenizer e parser: CREATE, INSERT, SELECT, WHERE, JOIN
+- [x] Tokenizer e parser: CREATE, INSERT, SELECT, WHERE, JOIN, ORDER BY, LIMIT (erros com linha e coluna)
+- [ ] Visualizador da AST no browser
 - [ ] Estatísticas de tabelas (nº de linhas, seletividade)
 - [ ] Operadores: Seq Scan, Index Scan, Filter, Hash Join, Nested Loop, Sort
 - [ ] Modelo de custos e escolha do plano mais barato

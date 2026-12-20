@@ -43,7 +43,7 @@ async function status() {
   return { roadmap, commits, commitCount: total, files: files.length, loc };
 }
 
-const ALLOWED = /^(insert|delete|search) -?\d{1,9}$|^reset$/;
+const ALLOWED = /^(insert|delete|search) -?\d{1,9}$|^reset$|^parse [^\r\n]{1,400}$/;
 
 http.createServer((req, res) => {
   if (req.method === 'GET' && req.url === '/api/status') {
@@ -56,7 +56,7 @@ http.createServer((req, res) => {
   }
   if (req.method === 'POST' && req.url === '/api') {
     let body = '';
-    req.on('data', d => { body += d; if (body.length > 200) req.destroy(); });
+    req.on('data', d => { body += d; if (body.length > 800) req.destroy(); });
     req.on('end', async () => {
       let cmd;
       try { cmd = JSON.parse(body).cmd; } catch { cmd = null; }
