@@ -10,9 +10,9 @@
 ## Fase 2: SQL e query planner
 - [x] Tokenizer e parser: CREATE, INSERT, SELECT, WHERE, JOIN, ORDER BY, LIMIT (erros com linha e coluna)
 - [ ] Visualizador da AST no browser
-- [ ] Estatísticas de tabelas (nº de linhas, seletividade)
-- [ ] Operadores: Seq Scan, Index Scan, Filter, Hash Join, Nested Loop, Sort
-- [ ] Modelo de custos e escolha do plano mais barato
+- [x] Estatísticas de tabelas (nº de linhas, valores distintos, seletividade)
+- [x] Operadores: Seq Scan, Index Scan, Filter, Hash Join, Nested Loop, Index Lookup, Sort, Limit
+- [x] Modelo de custos, escolha do plano mais barato e ordem dos JOINs
 - [ ] Visualização da árvore de execução com custos
 
 ## Fase 3: ER editor

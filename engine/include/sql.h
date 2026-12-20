@@ -62,7 +62,9 @@ typedef struct {
  * Em erro devolve 0 e escreve em err uma mensagem com linha e coluna. */
 int  sql_parse(const char *src, SqlArena *arena, SqlStmt **out, char *err, size_t errsz);
 
-void sql_expr_print(const SqlExpr *e, FILE *out);   /* devolve SQL legivel */
+void sql_expr_print(const SqlExpr *e, FILE *out);   /* SQL legivel para um FILE */
+void sql_expr_str(const SqlExpr *e, char *buf, size_t n); /* ...ou para um buffer */
+void *sql_arena_alloc(SqlArena *a, size_t n);       /* memoria zerada, libertada com a arena */
 void sql_stmt_to_json(const SqlStmt *s, FILE *out); /* AST em JSON, para o frontend */
 
 #endif

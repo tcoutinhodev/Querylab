@@ -43,7 +43,7 @@ async function status() {
   return { roadmap, commits, commitCount: total, files: files.length, loc };
 }
 
-const ALLOWED = /^(insert|delete|search) -?\d{1,9}$|^reset$|^parse [^\r\n]{1,400}$/;
+const ALLOWED = /^(insert|delete|search) -?\d{1,9}$|^reset$|^(parse|plan) [^\r\n]{1,400}$|^index (add|drop) [a-z_]{1,30}\.[a-z_]{1,30}$|^catalog$/;
 
 http.createServer((req, res) => {
   if (req.method === 'GET' && req.url === '/api/status') {

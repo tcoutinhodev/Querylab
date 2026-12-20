@@ -448,36 +448,59 @@ static void print_num(double v, FILE *out) {
     else fprintf(out, "%g", v);
 }
 
-static void print_e(const SqlExpr *e, int parent, FILE *out) {
+/* Destino de escrita: um FILE ou um buffer de texto. */
+typedef struct { FILE *f; char *b; size_t n, len; } Sink;
+
+static void put(Sink *k, const char *t) {
+    if (k->f) { fputs(t, k->f); return; }
+    for (; *t && k->len + 1 < k->n; t++) k->b[k->len++] = *t;
+    k->b[k->len] = '\0';
+}
+
+static void print_e(const SqlExpr *e, int parent, Sink *k) {
+    char tmp[64];
     switch (e->kind) {
     case EX_COL:
-        if (e->table) fprintf(out, "%s.", e->table);
-        fputs(e->name, out);
+        if (e->table) { put(k, e->table); put(k, "."); }
+        put(k, e->name);
         break;
-    case EX_NUM: print_num(e->num, out); break;
-    case EX_NULL: fputs("NULL", out); break;
+    case EX_NUM:
+        if (e->num == (double)(long long)e->num) snprintf(tmp, sizeof tmp, "%lld", (long long)e->num);
+        else snprintf(tmp, sizeof tmp, "%g", e->num);
+        put(k, tmp);
+        break;
+    case EX_NULL: put(k, "NULL"); break;
     case EX_STR:
-        fputc('\'', out);
-        for (const char *c = e->str; *c; c++) { if (*c == '\'') fputc('\'', out); fputc(*c, out); }
-        fputc('\'', out);
+        put(k, "'");
+        for (const char *c = e->str; *c; c++) { tmp[0] = *c; tmp[1] = 0; if (*c == '\'') put(k, "'"); put(k, tmp); }
+        put(k, "'");
         break;
     case EX_NOT:
-        fputs("NOT ", out);
-        print_e(e->l, 3, out);
+        put(k, "NOT ");
+        print_e(e->l, 3, k);
         break;
     case EX_BIN: {
         int pr = prec(e), paren = pr < parent;
-        if (paren) fputc('(', out);
-        print_e(e->l, pr, out);
-        fprintf(out, " %s ", OPS[e->op]);
-        print_e(e->r, pr + 1, out);
-        if (paren) fputc(')', out);
+        if (paren) put(k, "(");
+        print_e(e->l, pr, k);
+        put(k, " "); put(k, OPS[e->op]); put(k, " ");
+        print_e(e->r, pr + 1, k);
+        if (paren) put(k, ")");
         break;
     }
     }
 }
 
-void sql_expr_print(const SqlExpr *e, FILE *out) { print_e(e, 0, out); }
+void sql_expr_print(const SqlExpr *e, FILE *out) { Sink k = {out, NULL, 0, 0}; print_e(e, 0, &k); }
+
+void sql_expr_str(const SqlExpr *e, char *buf, size_t n) {
+    if (!n) return;
+    buf[0] = '\0';
+    Sink k = {NULL, buf, n, 0};
+    print_e(e, 0, &k);
+}
+
+void *sql_arena_alloc(SqlArena *a, size_t n) { return aalloc(a, n); }
 
 static void js(const char *s, FILE *out) {
     if (!s) { fputs("null", out); return; }
