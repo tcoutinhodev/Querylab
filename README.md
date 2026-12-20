@@ -11,6 +11,12 @@ Motor escrito em **C**, interface web interativa.
 | Query planner | SQL vira árvore de operadores (scan, filter, join) com custos | por fazer |
 | ER editor | Diagramas que geram SQL (PostgreSQL, MySQL, SQLite) | por fazer |
 
+## Ver a B-Tree no browser
+
+```bash
+make run   # compila o motor em C e abre http://localhost:5173
+```
+
 ## Correr os testes
 
 ```bash

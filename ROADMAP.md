@@ -2,7 +2,8 @@
 
 ## Fase 1: B-Tree
 - [x] B-Tree em C (insert, search, dump JSON) com testes
-- [ ] Remoção (delete com merge/redistribuição)
+- [x] Remoção (delete com merge e redistribuição), testada com invariantes
+- [x] REPL em C + servidor de desenvolvimento + visualizador web (provisório até haver WASM)
 - [ ] Compilar para WebAssembly
 - [ ] Visualização animada no browser (descer a árvore, split, subir chave)
 

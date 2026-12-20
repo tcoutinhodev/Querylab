@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBLens</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="dot"></span>DBLens <small>B-Tree</small></div>
+  <div class="engine" id="engine">motor C</div>
+</header>
+<main>
+  <section class="controls">
+    <form id="form">
+      <input id="key" type="number" placeholder="chave, ex: 42" autocomplete="off" aria-label="Chave">
+      <button type="submit" class="primary" data-act="insert">Inserir</button>
+      <button type="button" data-act="search">Procurar</button>
+      <button type="button" data-act="delete">Remover</button>
+      <button type="button" id="rand">+ 10 aleatórios</button>
+      <button type="button" id="reset">Limpar</button>
+    </form>
+    <div id="msg" class="msg" role="status"></div>
+  </section>
+  <section class="stage"><svg id="svg" role="img" aria-label="B-Tree"><g id="edges"></g><g id="nodes"></g></svg></section>
+  <section class="stats">
+    <div><span>Chaves</span><b id="s-count">0</b></div>
+    <div><span>Altura</span><b id="s-height">1</b></div>
+    <div><span>Splits</span><b id="s-splits">0</b></div>
+    <div><span>Nós visitados</span><b id="s-visit">0</b></div>
+  </section>
+  <section class="log" id="log" aria-label="Registo"></section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
